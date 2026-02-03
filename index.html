@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinguaForge - Build Your Own Language</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e6e6e6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid #4cc9f0;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 3.2rem;
+            background: linear-gradient(to right, #4cc9f0, #4361ee);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+        }
+        
+        .tagline {
+            font-size: 1.2rem;
+            color: #a9a9a9;
+            font-style: italic;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .panel {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(30, 30, 46, 0.8);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            border: 1px solid #2a2a3e;
+        }
+        
+        h2 {
+            color: #4cc9f0;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #3a3a5e;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        h2 i {
+            font-size: 1.4rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #b8b8d1;
+            font-weight: 500;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 15px;
+            background-color: #1f1f2e;
+            border: 1px solid #3a3a5e;
+            border-radius: 8px;
+            color: #e6e6e6;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #4cc9f0;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .btn {
+            background: linear-gradient(to right, #4361ee, #3a0ca3);
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            background: linear-gradient(to right, #3a56d4, #2d0a8a);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.4);
+        }
+        
+        .btn-delete {
+            background: linear-gradient(to right, #f72585, #b5179e);
+        }
+        
+        .btn-delete:hover {
+            background: linear-gradient(to right, #e01e75, #9c1487);
+            box-shadow: 0 5px 15px rgba(247, 37, 133, 0.4);
+        }
+        
+        .btn-clear {
+            background: linear-gradient(to right, #ff9e00, #ff9100);
+            color: #1a1a2e;
+        }
+        
+        .btn-clear:hover {
+            background: linear-gradient(to right, #e68a00, #e68200);
+            box-shadow: 0 5px 15px rgba(255, 158, 0, 0.4);
+        }
+        
+        .word-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+        
+        .word-item {
+            background-color: #25253e;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #4361ee;
+            transition: transform 0.2s;
+        }
+        
+        .word-item:hover {
+            transform: translateX(5px);
+            background-color: #2a2a45;
+        }
+        
+        .word-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .word {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #4cc9f0;
+        }
+        
+        .meaning {
+            color: #b8b8d1;
+            line-height: 1.5;
+        }
+        
+        .word-type {
+            display: inline-block;
+            background-color: #3a0ca3;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-top: 8px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c6c8a;
+            font-style: italic;
+        }
+        
+        .language-stats {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(30, 30, 46, 0.9);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #4cc9f0;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #a9a9a9;
+            margin-top: 5px;
+        }
+        
+        .buttons-row {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #2a2a3e;
+            color: #6c6c8a;
+            font-size: 0.9rem;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #10b981;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transform: translateX(150%);
+            transition: transform 0.4s;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.error {
+            background-color: #f72585;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .buttons-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-language"></i> LinguaForge</h1>
+            <p class="tagline">Craft your own language, one word at a time</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="panel">
+                <h2><i class="fas fa-plus-circle"></i> Add New Word</h2>
+                <div class="form-group">
+                    <label for="word">Word in Your Language</label>
+                    <input type="text" id="word" placeholder="Enter a new word (e.g., 'Zorblat')">
+                </div>
+                
+                <div class="form-group">
+                    <label for="meaning">Meaning / Translation</label>
+                    <textarea id="meaning" placeholder="Enter the meaning or translation (e.g., 'A joyful gathering under moonlight')"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="type">Word Type</label>
+                    <select id="type">
+                        <option value="noun">Noun</option>
+                        <option value="verb">Verb</option>
+                        <option value="adjective">Adjective</option>
+                        <option value="adverb">Adverb</option>
+                        <option value="phrase">Phrase</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="example">Example Sentence (Optional)</label>
+                    <textarea id="example" placeholder="Provide an example sentence using this word"></textarea>
+                </div>
+                
+                <button id="add-word-btn" class="btn">
+                    <i class="fas fa-plus"></i> Add Word to Dictionary
+                </button>
+            </div>
+            
+            <div class="panel">
+                <h2><i class="fas fa-book"></i> Your Dictionary</h2>
+                
+                <div class="language-stats">
+                    <div class="stat">
+                        <div class="stat-value" id="total-words">0</div>
+                        <div class="stat-label">Total Words</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="nouns-count">0</div>
+                        <div class="stat-label">Nouns</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="verbs-count">0</div>
+                        <div class="stat-label">Verbs</div>
+                    </div>
+                </div>
+                
+                <div class="word-list" id="word-list">
+                    <!-- Words will be dynamically inserted here -->
+                    <div class="empty-state">
+                        <i class="fas fa-book-open fa-2x" style="margin-bottom: 15px;"></i>
+                        <p>Your dictionary is empty. Start adding words to build your language!</p>
+                    </div>
+                </div>
+                
+                <div class="buttons-row">
+                    <button id="clear-all-btn" class="btn btn-clear">
+                        <i class="fas fa-trash-alt"></i> Clear All Words
+                    </button>
+                    <button id="export-btn" class="btn">
+                        <i class="fas fa-file-export"></i> Export Dictionary
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Your language is automatically saved in your browser's storage. It will remain even after you close this tab.</p>
+            <p>© 2023 LinguaForge | Craft Your World, Word by Word</p>
+        </footer>
+        
+        <div class="notification" id="notification">
+            Word added successfully!
+        </div>
+    </div>
+
+    <script>
+        // Get DOM elements
+        const wordInput = document.getElementById('word');
+        const meaningInput = document.getElementById('meaning');
+        const typeInput = document.getElementById('type');
+        const exampleInput = document.getElementById('example');
+        const addWordBtn = document.getElementById('add-word-btn');
+        const clearAllBtn = document.getElementById('clear-all-btn');
+        const exportBtn = document.getElementById('export-btn');
+        const wordList = document.getElementById('word-list');
+        const notification = document.getElementById('notification');
+        const totalWordsEl = document.getElementById('total-words');
+        const nounsCountEl = document.getElementById('nouns-count');
+        const verbsCountEl = document.getElementById('verbs-count');
+        
+        // Load dictionary from localStorage or initialize empty array
+        let dictionary = JSON.parse(localStorage.getItem('linguaForgeDictionary')) || [];
+        
+        // Display dictionary on page load
+        document.addEventListener('DOMContentLoaded', displayDictionary);
+        
+        // Add word to dictionary
+        addWordBtn.addEventListener('click', function() {
+            const word = wordInput.value.trim();
+            const meaning = meaningInput.value.trim();
+            const type = typeInput.value;
+            const example = exampleInput.value.trim();
+            
+            if (!word || !meaning) {
+                showNotification('Please enter both a word and its meaning', true);
+                return;
+            }
+            
+            // Create word object
+            const wordObj = {
+                id: Date.now(), // Unique ID based on timestamp
+                word: word,
+                meaning: meaning,
+                type: type,
+                example: example,
+                dateAdded: new Date().toLocaleDateString()
+            };
+            
+            // Add to dictionary array
+            dictionary.push(wordObj);
+            
+            // Save to localStorage
+            localStorage.setItem('linguaForgeDictionary', JSON.stringify(dictionary));
+            
+            // Clear form inputs
+            wordInput.value = '';
+            meaningInput.value = '';
+            exampleInput.value = '';
+            typeInput.value = 'noun';
+            
+            // Update display
+            displayDictionary();
+            
+            // Show success notification
+            showNotification(`"${word}" added to your dictionary!`);
+        });
+        
+        // Clear all words from dictionary
+        clearAllBtn.addEventListener('click', function() {
+            if (dictionary.length === 0) {
+                showNotification('Dictionary is already empty', true);
+                return;
+            }
+            
+            if (confirm('Are you sure you want to delete all words from your dictionary? This action cannot be undone.')) {
+                dictionary = [];
+                localStorage.setItem('linguaForgeDictionary', JSON.stringify(dictionary));
+                displayDictionary();
+                showNotification('All words have been removed from your dictionary');
+            }
+        });
+        
+        // Export dictionary as JSON file
+        exportBtn.addEventListener('click', function() {
+            if (dictionary.length === 0) {
+                showNotification('Dictionary is empty. Add words before exporting.', true);
+                return;
+            }
+            
+            const dataStr = JSON.stringify(dictionary, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = 'my-language-dictionary.json';
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            showNotification('Dictionary exported successfully!');
+        });
+        
+        // Display dictionary in the UI
+        function displayDictionary() {
+            // Clear the current list
+            wordList.innerHTML = '';
+            
+            // Update statistics
+            updateStatistics();
+            
+            if (dictionary.length === 0) {
+                // Show empty state
+                wordList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-book-open fa-2x" style="margin-bottom: 15px;"></i>
+                        <p>Your dictionary is empty. Start adding words to build your language!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Sort dictionary by word (alphabetically)
+            dictionary.sort((a, b) => a.word.localeCompare(b.word));
+            
+            // Add each word to the list
+            dictionary.forEach(wordObj => {
+                const wordElement = document.createElement('div');
+                wordElement.className = 'word-item';
+                wordElement.innerHTML = `
+                    <div class="word-header">
+                        <div class="word">${wordObj.word}</div>
+                        <button class="btn btn-delete delete-btn" data-id="${wordObj.id}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    <div class="meaning">
+                        <strong>Meaning:</strong> ${wordObj.meaning}
+                    </div>
+                    ${wordObj.example ? `<div class="meaning" style="margin-top: 8px;">
+                        <strong>Example:</strong> ${wordObj.example}
+                    </div>` : ''}
+                    <div class="word-type">${wordObj.type.toUpperCase()}</div>
+                    <div style="margin-top: 10px; font-size: 0.8rem; color: #6c6c8a;">
+                        Added on ${wordObj.dateAdded}
+                    </div>
+                `;
+                
+                wordList.appendChild(wordElement);
+            });
+            
+            // Add event listeners to delete buttons
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    deleteWord(id);
+                });
+            });
+        }
+        
+        // Delete a word from the dictionary
+        function deleteWord(id) {
+            if (confirm('Are you sure you want to delete this word?')) {
+                dictionary = dictionary.filter(word => word.id !== id);
+                localStorage.setItem('linguaForgeDictionary', JSON.stringify(dictionary));
+                displayDictionary();
+                showNotification('Word deleted from dictionary');
+            }
+        }
+        
+        // Update statistics
+        function updateStatistics() {
+            // Total words
+            totalWordsEl.textContent = dictionary.length;
+            
+            // Count nouns and verbs
+            const nounsCount = dictionary.filter(word => word.type === 'noun').length;
+            const verbsCount = dictionary.filter(word => word.type === 'verb').length;
+            
+            nounsCountEl.textContent = nounsCount;
+            verbsCountEl.textContent = verbsCount;
+        }
+        
+        // Show notification
+        function showNotification(message, isError = false) {
+            notification.textContent = message;
+            
+            if (isError) {
+                notification.classList.add('error');
+            } else {
+                notification.classList.remove('error');
+            }
+            
+            notification.classList.add('show');
+            
+            // Hide after 3 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Add some sample words if dictionary is empty
+        if (dictionary.length === 0) {
+            // Add sample words to help user understand the functionality
+            const sampleWords = [
+                {
+                    id: 1,
+                    word: "Zorblat",
+                    meaning: "A joyful gathering under moonlight",
+                    type: "noun",
+                    example: "The village held a zorblat to celebrate the harvest moon.",
+                    dateAdded: new Date().toLocaleDateString()
+                },
+                {
+                    id: 2,
+                    word: "Flirn",
+                    meaning: "To move with grace and purpose",
+                    type: "verb",
+                    example: "She flirned across the dance floor, captivating everyone.",
+                    dateAdded: new Date().toLocaleDateString()
+                },
+                {
+                    id: 3,
+                    word: "Sylth",
+                    meaning: "A gentle, whispering wind",
+                    type: "noun",
+                    example: "The sylth carried the scent of distant flowers.",
+                    dateAdded: new Date().toLocaleDateString()
+                }
+            ];
+            
+            dictionary = sampleWords;
+            localStorage.setItem('linguaForgeDictionary', JSON.stringify(dictionary));
+            displayDictionary();
+        }
+    </script>
+</body>
+</html>
